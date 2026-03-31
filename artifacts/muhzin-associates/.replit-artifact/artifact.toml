@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Muhzin Associates"
+version = "1.0.0"
+id = "artifacts/muhzin-associates"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19558
+
+[services.development]
+run = "pnpm --filter @workspace/muhzin-associates run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/muhzin-associates", "run", "build" ]
+publicDir = "artifacts/muhzin-associates/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19558"
+BASE_PATH = "/"
