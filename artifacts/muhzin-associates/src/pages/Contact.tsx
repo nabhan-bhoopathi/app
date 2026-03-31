@@ -1,10 +1,53 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, MapPin, Phone, ArrowRight, MessageCircle } from "lucide-react";
+import { Mail, MapPin, MessageCircle, ArrowRight, CheckCircle, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import emailjs from "@emailjs/browser";
+
+const EMAILJS_SERVICE_ID = "service_r5eac52";
+const EMAILJS_TEMPLATE_ID = "template_0aeqsvz";
+const EMAILJS_PUBLIC_KEY = "HZXH9VQtjAkuJLJRQ";
+
+const initialForm = {
+  name: "",
+  email: "",
+  phone: "",
+  service: "",
+  date: "",
+  time: "",
+  message: "",
+};
 
 export default function Contact() {
+  const [form, setForm] = useState(initialForm);
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setStatus("idle");
+
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form, EMAILJS_PUBLIC_KEY);
+      setStatus("success");
+      setForm(initialForm);
+    } catch (err) {
+      console.error(err);
+      setStatus("error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="w-full">
       <section className="pt-32 pb-20 relative">
@@ -21,7 +64,7 @@ export default function Contact() {
               Let's map your<br /><span className="text-primary">next move.</span>
             </h1>
             <p className="text-xl text-muted-foreground leading-relaxed">
-              Send a message and we'll respond with a clear plan — scope, timeline, and next steps.
+              Book a consultation and we'll respond with a clear plan — scope, timeline, and next steps.
             </p>
           </motion.div>
 
@@ -118,6 +161,7 @@ export default function Contact() {
                 </div>
               </a>
 
+              {/* Google Map */}
               <div className="rounded-3xl border border-border overflow-hidden shadow-lg">
                 <iframe
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3912.324787079437!2d75.87978927587278!3d11.310954449105202!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba65d02af7ca547%3A0xafbccd343ef5ecb!2sMuhzin%20Associates!5e0!3m2!1sen!2sin!4v1774941815281!5m2!1sen!2sin"
@@ -133,79 +177,161 @@ export default function Contact() {
               </div>
             </motion.div>
 
-            {/* Contact Form */}
+            {/* Booking Form */}
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
               className="bg-card border border-border p-8 md:p-12 rounded-3xl shadow-xl"
             >
-              <h3 className="font-serif text-3xl font-bold mb-8">Send a message</h3>
-              <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
+              <h3 className="font-serif text-3xl font-bold mb-2">Book a Consultation</h3>
+              <p className="text-muted-foreground text-sm mb-8">Fill in the details and we'll confirm your slot.</p>
+
+              {/* Success / Error banners */}
+              {status === "success" && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-center gap-3 p-4 rounded-xl bg-green-500/10 border border-green-500/30 text-green-600 dark:text-green-400 mb-6 text-sm"
+                >
+                  <CheckCircle className="w-5 h-5 shrink-0" />
+                  <span>Booking request sent! We'll confirm your appointment shortly.</span>
+                </motion.div>
+              )}
+              {status === "error" && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-center gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 mb-6 text-sm"
+                >
+                  <AlertCircle className="w-5 h-5 shrink-0" />
+                  <span>Failed to send. Please try WhatsApp: +971 55 544 9285</span>
+                </motion.div>
+              )}
+
+              <form className="space-y-5" onSubmit={handleSubmit}>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Full Name *</label>
+                    <Input
+                      name="name"
+                      data-testid="input-name"
+                      placeholder="Your full name"
+                      value={form.name}
+                      onChange={handleChange}
+                      required
+                      className="bg-background border-border h-12 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Email *</label>
+                    <Input
+                      name="email"
+                      type="email"
+                      data-testid="input-email"
+                      placeholder="you@company.com"
+                      value={form.email}
+                      onChange={handleChange}
+                      required
+                      className="bg-background border-border h-12 rounded-xl"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Full name</label>
+                  <label className="text-sm font-medium text-foreground">Phone Number *</label>
                   <Input
-                    data-testid="input-name"
-                    placeholder="Your name"
+                    name="phone"
+                    data-testid="input-phone"
+                    placeholder="+91 or +971"
+                    value={form.phone}
+                    onChange={handleChange}
+                    required
                     className="bg-background border-border h-12 rounded-xl"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Email</label>
-                  <Input
-                    data-testid="input-email"
-                    type="email"
-                    placeholder="you@company.com"
-                    className="bg-background border-border h-12 rounded-xl"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Company</label>
-                  <Input
-                    data-testid="input-company"
-                    placeholder="Company name"
-                    className="bg-background border-border h-12 rounded-xl"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Service</label>
+                  <label className="text-sm font-medium text-foreground">Service *</label>
                   <select
+                    name="service"
                     data-testid="select-service"
+                    value={form.service}
+                    onChange={handleChange}
+                    required
                     className="flex h-12 w-full items-center justify-between rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                   >
                     <option value="">Select a service</option>
-                    <option value="corporate">Corporate Services</option>
-                    <option value="global">Foreign &amp; Global Services</option>
-                    <option value="legal">Legal Services</option>
-                    <option value="project">Project Management</option>
-                    <option value="realestate">Real Estate &amp; Brokerage</option>
-                    <option value="startup">Startup Advice &amp; Trading</option>
+                    <option value="Corporate Services">Corporate Services</option>
+                    <option value="Foreign & Global Services">Foreign &amp; Global Services</option>
+                    <option value="Legal Services">Legal Services</option>
+                    <option value="Project Management">Project Management</option>
+                    <option value="Real Estate & Brokerage">Real Estate &amp; Brokerage</option>
+                    <option value="Startup Advice & Trading">Startup Advice &amp; Trading</option>
                   </select>
                 </div>
 
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Preferred Date *</label>
+                    <Input
+                      name="date"
+                      type="date"
+                      data-testid="input-date"
+                      value={form.date}
+                      onChange={handleChange}
+                      required
+                      min={new Date().toISOString().split("T")[0]}
+                      className="bg-background border-border h-12 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Preferred Time *</label>
+                    <Input
+                      name="time"
+                      type="time"
+                      data-testid="input-time"
+                      value={form.time}
+                      onChange={handleChange}
+                      required
+                      className="bg-background border-border h-12 rounded-xl"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Message</label>
+                  <label className="text-sm font-medium text-foreground">Additional Notes</label>
                   <Textarea
+                    name="message"
                     data-testid="input-message"
-                    placeholder="Tell us what you're trying to achieve, and your timeline."
-                    className="min-h-[140px] bg-background border-border rounded-xl resize-none"
+                    placeholder="Tell us what you're trying to achieve, your timeline, or any specific concerns."
+                    value={form.message}
+                    onChange={handleChange}
+                    className="min-h-[120px] bg-background border-border rounded-xl resize-none"
                   />
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                  By sending, you agree to be contacted about your inquiry.
+                  By submitting, you agree to be contacted about your inquiry. We respond within 24 hours.
                 </p>
 
                 <Button
                   data-testid="button-submit-contact"
                   type="submit"
-                  className="w-full h-14 bg-gradient-to-r from-primary to-[#E5C870] hover:from-primary/90 hover:to-primary text-primary-foreground rounded-xl text-lg font-medium shadow-lg hover:shadow-primary/20 transition-all hover:scale-[1.02]"
+                  disabled={loading}
+                  className="w-full h-14 bg-gradient-to-r from-primary to-[#E5C870] hover:from-primary/90 hover:to-primary text-primary-foreground rounded-xl text-lg font-medium shadow-lg hover:shadow-primary/20 transition-all hover:scale-[1.02] disabled:opacity-70 disabled:scale-100"
                 >
-                  Send message
-                  <ArrowRight className="ml-2 w-5 h-5" />
+                  {loading ? (
+                    <span className="flex items-center gap-2">
+                      <span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
+                      Sending...
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      Book Consultation
+                      <ArrowRight className="w-5 h-5" />
+                    </span>
+                  )}
                 </Button>
               </form>
             </motion.div>

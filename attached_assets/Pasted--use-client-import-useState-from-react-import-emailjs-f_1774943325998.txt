@@ -1,0 +1,75 @@
+"use client";
+
+import { useState } from "react";
+import emailjs from "@emailjs/browser";
+
+export default function BookingForm() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    service: "",
+    date: "",
+    time: "",
+    message: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    emailjs
+      .send(
+        "service_r5eac52",
+        "template_0aeqsvz",
+        form,
+        "HZXH9VQtjAkuJLJRQ"
+      )
+      .then(
+        () => {
+          alert("Booking request sent!");
+          setLoading(false);
+        },
+        (error) => {
+          console.log(error);
+          alert("Failed to send");
+          setLoading(false);
+        }
+      );
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+
+      <input name="name" placeholder="Full Name" onChange={handleChange} required />
+
+      <input name="email" type="email" placeholder="Email" onChange={handleChange} required />
+
+      <input name="phone" placeholder="Phone Number" onChange={handleChange} required />
+
+      <select name="service" onChange={handleChange} required>
+        <option value="">Select Service</option>
+        <option value="Business Consulting">Business Consulting</option>
+        <option value="Legal Advisory">Legal Advisory</option>
+        <option value="Investment Guidance">Investment Guidance</option>
+      </select>
+
+      <input name="date" type="date" onChange={handleChange} required />
+
+      <input name="time" type="time" onChange={handleChange} required />
+
+      <textarea name="message" placeholder="Additional Notes" onChange={handleChange} />
+
+      <button type="submit" disabled={loading}>
+        {loading ? "Sending..." : "Book Consultation"}
+      </button>
+
+    </form>
+  );
+}
