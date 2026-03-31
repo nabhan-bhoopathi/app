@@ -1,42 +1,24 @@
 import { motion } from "framer-motion";
-import { Linkedin, Twitter, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 
 const team = [
   {
-    name: "Alexander Muhzin",
-    role: "Founder & Managing Director",
-    bio: "With over 25 years of global corporate strategy experience, Alexander leads the firm's vision and elite client advisory.",
-    imagePlaceholder: "AM"
+    name: "N. Aboobacker Haji",
+    role: "Guiding Factor",
+    bio: "The foundational vision behind Muhzin Associates. His decades of wisdom and strategic clarity have shaped the firm's culture of integrity and outcome-focused advisory.",
+    initials: "NH"
   },
   {
-    name: "Sarah Chen",
-    role: "Head of Global Expansion",
-    bio: "Specializing in cross-border M&A and jurisdictional analysis across Asian and European markets.",
-    imagePlaceholder: "SC"
+    name: "Mrs. Rejimol",
+    role: "CEO",
+    bio: "Leading the firm's daily operations and client engagements with precision and calm authority. She ensures every engagement meets the highest standard of execution.",
+    initials: "RE"
   },
   {
-    name: "Marcus Sterling",
-    role: "Chief Legal Counsel",
-    bio: "Former partner at a top-tier international law firm, overseeing all legal frameworks and compliance.",
-    imagePlaceholder: "MS"
-  },
-  {
-    name: "Elena Rodriguez",
-    role: "Director of Real Estate",
-    bio: "Expert in prime commercial acquisitions and ultra-luxury property portfolios for high-net-worth clients.",
-    imagePlaceholder: "ER"
-  },
-  {
-    name: "James Thorne",
-    role: "Head of Project Management",
-    bio: "Master orchestrator of complex corporate structuring projects with a flawless execution record.",
-    imagePlaceholder: "JT"
-  },
-  {
-    name: "Aisha Rahman",
-    role: "Startup Advisory Lead",
-    bio: "Guiding the next generation of unicorns from seed stage to global operational scale.",
-    imagePlaceholder: "AR"
+    name: "Muhzin Malakuzhiyil",
+    role: "Chairman",
+    bio: "The driving force of Muhzin Associates. As Chairman, Muhzin sets the strategic direction and maintains the firm's commitment to clarity, trust, and global excellence.",
+    initials: "MM"
   }
 ];
 
@@ -52,11 +34,12 @@ export default function Team() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
+            <p className="text-primary text-sm font-medium uppercase tracking-widest mb-4">Our Team</p>
             <h1 className="font-serif text-5xl md:text-7xl font-bold tracking-tight mb-6">
-              Our <span className="text-primary">Experts</span>
+              Expert leadership<br />driving <span className="text-primary">clarity.</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Meet the brilliant minds behind Muhzin Associates. A curated collective of global strategists, legal scholars, and industry veterans.
+              Our team brings decades of experience in corporate advisory and strategic growth, ensuring your interests are always prioritized.
             </p>
           </motion.div>
         </div>
@@ -65,40 +48,37 @@ export default function Team() {
       {/* Team Grid */}
       <section className="py-20 relative">
         <div className="container px-4 md:px-6 mx-auto">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <div className="grid md:grid-cols-3 gap-10 max-w-4xl mx-auto">
             {team.map((member, index) => (
               <motion.div
                 key={member.name}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="group relative bg-card rounded-3xl border border-border overflow-hidden hover:border-primary/50 transition-all duration-300"
+                transition={{ duration: 0.5, delay: index * 0.15 }}
+                className="group relative bg-card rounded-3xl border border-border overflow-hidden hover:border-primary/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/5"
               >
-                <div className="aspect-[4/3] bg-secondary/50 flex items-center justify-center relative overflow-hidden">
-                  {/* Subtle pattern background for portrait placeholder */}
-                  <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,0.2) 1px, transparent 0)', backgroundSize: '24px 24px' }} />
-                  <span className="font-serif text-6xl text-primary/30 group-hover:scale-110 transition-transform duration-500">{member.imagePlaceholder}</span>
-                  
-                  {/* Gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-90" />
+                <div className="aspect-square bg-gradient-to-br from-secondary to-background flex items-center justify-center relative overflow-hidden">
+                  <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(201,168,76,0.3) 1px, transparent 0)', backgroundSize: '24px 24px' }} />
+                  <span className="font-serif text-7xl font-bold text-primary/20 group-hover:text-primary/30 group-hover:scale-110 transition-all duration-500 select-none">
+                    {member.initials}
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-80" />
                 </div>
-                
-                <div className="p-8 relative z-10 bg-card">
+
+                <div className="p-8 relative z-10">
                   <h3 className="font-serif text-2xl font-bold mb-1 group-hover:text-primary transition-colors">{member.name}</h3>
                   <p className="text-sm text-primary font-medium mb-4 uppercase tracking-wider">{member.role}</p>
                   <p className="text-muted-foreground text-sm leading-relaxed mb-6">
                     {member.bio}
                   </p>
-                  
+
                   <div className="flex items-center gap-4 pt-4 border-t border-border/50">
-                    <button className="text-muted-foreground hover:text-primary transition-colors">
-                      <Linkedin className="w-5 h-5" />
-                    </button>
-                    <button className="text-muted-foreground hover:text-primary transition-colors">
-                      <Twitter className="w-5 h-5" />
-                    </button>
-                    <button className="text-muted-foreground hover:text-primary transition-colors">
+                    <button
+                      data-testid={`button-email-${member.initials.toLowerCase()}`}
+                      className="text-muted-foreground hover:text-primary transition-colors"
+                      aria-label={`Email ${member.name}`}
+                    >
                       <Mail className="w-5 h-5" />
                     </button>
                   </div>

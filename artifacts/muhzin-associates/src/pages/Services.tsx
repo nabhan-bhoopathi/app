@@ -1,41 +1,48 @@
 import { motion } from "framer-motion";
-import { ServiceCard } from "@/components/ServiceCard";
-import { Building2, Globe, Scale, Briefcase, Home, Lightbulb } from "lucide-react";
+import { Building2, Globe, Scale, Briefcase, Home, Lightbulb, ArrowRight } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+
+const services = [
+  {
+    title: "Corporate Services",
+    description: "Setup, structuring, governance, and operational readiness.",
+    tags: ["Company setup", "Compliance"],
+    Icon: Building2
+  },
+  {
+    title: "Foreign & Global Services",
+    description: "Expansion strategy, cross-border support, and execution playbooks.",
+    tags: ["Market entry", "Risk mapping"],
+    Icon: Globe
+  },
+  {
+    title: "Legal Services",
+    description: "Legal opinions, documentation guidance, and dispute support.",
+    tags: ["Opinions", "Arbitration"],
+    Icon: Scale
+  },
+  {
+    title: "Project Management",
+    description: "Structured delivery: scope, timeline, milestones, and reporting.",
+    tags: ["Milestones", "Governance"],
+    Icon: Briefcase
+  },
+  {
+    title: "Real Estate & Brokerage",
+    description: "Smart property moves with clear valuation and risk controls.",
+    tags: ["Portfolio", "Due diligence"],
+    Icon: Home
+  },
+  {
+    title: "Startup Advice & Trading",
+    description: "Founder support: positioning, execution, and growth decisions.",
+    tags: ["Go-to-market", "Strategy"],
+    Icon: Lightbulb
+  }
+];
 
 export default function Services() {
-  const services = [
-    {
-      title: "Corporate Services",
-      description: "End-to-end company formation, restructuring, and corporate governance. We ensure your business is built on a solid, compliant foundation ready for scale.",
-      Icon: Building2
-    },
-    {
-      title: "Foreign & Global Services",
-      description: "Strategic entry into international markets. We handle jurisdictional analysis, cross-border compliance, licensing, and local partnership facilitation.",
-      Icon: Globe
-    },
-    {
-      title: "Legal Services",
-      description: "Rigorous legal frameworks to protect your interests. From complex contract negotiations to dispute resolution and intellectual property protection.",
-      Icon: Scale
-    },
-    {
-      title: "Project Management",
-      description: "Elite oversight of your critical initiatives. We align resources, manage risks, and ensure timely, on-budget delivery of complex corporate projects.",
-      Icon: Briefcase
-    },
-    {
-      title: "Property & Real Estate Brokerage",
-      description: "Exclusive access to premium commercial and residential real estate globally. We facilitate acquisitions, leasing, and portfolio management.",
-      Icon: Home
-    },
-    {
-      title: "Startup Advice & Trading",
-      description: "Strategic guidance for emerging enterprises. We assist with capitalization strategies, market positioning, and setting up international trading operations.",
-      Icon: Lightbulb
-    }
-  ];
-
   return (
     <div className="w-full">
       {/* Header */}
@@ -47,12 +54,21 @@ export default function Services() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
+            <p className="text-primary text-sm font-medium uppercase tracking-widest mb-4">Services</p>
             <h1 className="font-serif text-5xl md:text-7xl font-bold tracking-tight mb-6">
-              Our <span className="text-primary">Services</span>
+              High-impact services,<br />delivered with <span className="text-primary">rigor.</span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Comprehensive, world-class consulting solutions designed to secure your competitive advantage and accelerate global growth.
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-8">
+              Choose exactly what you need. Each engagement is scoped, measurable, and aligned to your timeline.
             </p>
+            <Button
+              data-testid="button-get-recommendations"
+              variant="outline"
+              className="rounded-xl border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground transition-all"
+              asChild
+            >
+              <Link href="/contact">Get recommendations</Link>
+            </Button>
           </motion.div>
         </div>
       </section>
@@ -62,14 +78,43 @@ export default function Services() {
         <div className="container px-4 md:px-6 mx-auto">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {services.map((service, index) => (
-              <ServiceCard 
+              <motion.div
                 key={service.title}
-                title={service.title}
-                description={service.description}
-                Icon={service.Icon}
-                delay={index * 0.1}
-                href={`/services#${service.title.toLowerCase().replace(/\s+/g, '-')}`}
-              />
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                className="group relative bg-card border border-border rounded-3xl p-8 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:-translate-y-1"
+              >
+                <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
+                  <service.Icon className="w-7 h-7 text-primary" />
+                </div>
+
+                <h3 className="font-serif text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
+                  {service.title}
+                </h3>
+                <p className="text-muted-foreground leading-relaxed mb-6 text-sm">
+                  {service.description}
+                </p>
+
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {service.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-3 py-1 text-xs font-medium bg-secondary text-secondary-foreground rounded-full border border-border"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-1 text-sm text-primary font-medium hover:gap-2 transition-all"
+                >
+                  Learn more <ArrowRight className="w-4 h-4" />
+                </Link>
+              </motion.div>
             ))}
           </div>
         </div>

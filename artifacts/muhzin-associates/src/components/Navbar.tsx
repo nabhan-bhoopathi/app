@@ -20,10 +20,10 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { href: "/", label: "Home" },
     { href: "/about", label: "About" },
     { href: "/services", label: "Services" },
     { href: "/team", label: "Team" },
+    { href: "/#testimonials", label: "Testimonials" },
     { href: "/contact", label: "Contact" },
   ];
 
@@ -38,9 +38,14 @@ export function Navbar() {
       <div className="container mx-auto px-4 md:px-6">
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 z-50">
-            <span className="font-serif text-2xl font-bold tracking-tight">
-              Muhzin <span className="text-primary">Associates</span>
-            </span>
+            <div>
+              <span className="font-serif text-2xl font-bold tracking-tight block leading-tight">
+                Muhzin <span className="text-primary">Associates</span>
+              </span>
+              <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium hidden sm:block">
+                Corporate &bull; Legal &bull; Growth
+              </span>
+            </div>
           </Link>
 
           {/* Desktop Nav */}
@@ -58,7 +63,7 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-3">
             <button
               data-testid="button-theme-toggle"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -67,11 +72,11 @@ export function Navbar() {
             >
               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <Button variant="ghost" asChild>
-              <Link href="/login">Login</Link>
+            <Button variant="outline" className="rounded-xl border-border hover:border-primary/50 hover:text-primary transition-all" asChild>
+              <Link href="/contact" data-testid="button-book-call">Book a Call</Link>
             </Button>
-            <Button className="bg-gradient-to-r from-primary/80 to-primary hover:from-primary hover:to-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-primary/20 transition-all hover:scale-105" asChild>
-              <Link href="/signup">Sign Up</Link>
+            <Button className="bg-gradient-to-r from-primary/80 to-primary hover:from-primary hover:to-primary text-primary-foreground rounded-xl shadow-lg hover:shadow-primary/20 transition-all hover:scale-105" asChild>
+              <Link href="/contact" data-testid="button-get-consultation">Get Consultation</Link>
             </Button>
           </div>
 
@@ -107,11 +112,11 @@ export function Navbar() {
               </Link>
             ))}
             <div className="flex flex-col w-full gap-4 mt-8">
-              <Button variant="outline" size="lg" className="w-full" asChild>
-                <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}>Login</Link>
+              <Button variant="outline" size="lg" className="w-full rounded-xl" asChild>
+                <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>Book a Call</Link>
               </Button>
-              <Button size="lg" className="w-full bg-primary text-primary-foreground rounded-2xl" asChild>
-                <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)}>Sign Up</Link>
+              <Button size="lg" className="w-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground rounded-xl" asChild>
+                <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>Get Consultation</Link>
               </Button>
               <button
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
