@@ -1,8 +1,9 @@
 import { Router, type IRouter } from "express";
+import { GoogleGenAI } from "@google/genai";
 
 const router: IRouter = Router();
 
-const XAI_API_URL = "https://api.x.ai/v1/chat/completions";
+const GEMINI_MODEL = "gemini-2.5-flash";
 
 const SYSTEM_PROMPT = `You are an expert business advisor for Muhzin Associates, a premium international consulting firm established in 2002, operating in the UAE and globally.
 
@@ -29,13 +30,26 @@ Tone: Calm, professional, precise, and trustworthy. Like talking to a senior adv
 Always be helpful. If asked something outside your scope, suggest contacting us directly via WhatsApp or email.
 Keep answers concise. Encourage booking a consultation for complex matters.`;
 
+function getAiClient() {
+  const baseUrl = process.env["AI_INTEGRATIONS_GEMINI_BASE_URL"];
+  const apiKey = process.env["AI_INTEGRATIONS_GEMINI_API_KEY"];
+
+  if (!baseUrl || !apiKey) {
+    throw new Error("Gemini integration env vars not set");
+  }
+
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      apiVersion: "",
+      baseUrl,
+    },
+  });
+}
+
 router.post("/chat", async (req, res) => {
   try {
-    const apiKey = process.env["XAI_API_KEY"];
-    if (!apiKey) {
-      res.status(500).json({ error: "Chat service is not configured." });
-      return;
-    }
+    const ai = getAiClient();
 
     const { messages } = req.body as { messages: { role: string; content: string }[] };
 
@@ -44,36 +58,22 @@ router.post("/chat", async (req, res) => {
       return;
     }
 
-    const response = await fetch(XAI_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "grok-3-fast",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          ...messages,
-        ],
-        stream: false,
+    const contents = messages.map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    }));
+
+    const response = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents,
+      config: {
+        systemInstruction: SYSTEM_PROMPT,
         temperature: 0.7,
-        max_tokens: 500,
-      }),
+        maxOutputTokens: 8192,
+      },
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      req.log.error({ status: response.status, body: errorText }, "xAI API error");
-      res.status(502).json({ error: "Failed to get response from AI service." });
-      return;
-    }
-
-    const data = await response.json() as {
-      choices: { message: { content: string } }[];
-    };
-
-    const reply = data.choices?.[0]?.message?.content ?? "I'm unable to respond right now. Please contact us directly.";
+    const reply = response.text ?? "I'm unable to respond right now. Please contact us directly.";
     res.json({ reply });
   } catch (err) {
     req.log.error({ err }, "Chat route error");
