@@ -184,30 +184,49 @@ export default function Contact() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="bg-card border border-border p-8 md:p-12 rounded-3xl shadow-xl"
             >
-              <h3 className="font-serif text-3xl font-bold mb-2">Book a Consultation</h3>
-              <p className="text-muted-foreground text-sm mb-8">Fill in the details and we'll confirm your slot.</p>
+              {/* Success Screen */}
+              {status === "success" ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5 }}
+                  className="flex flex-col items-center justify-center text-center py-12 gap-6"
+                >
+                  <div className="w-20 h-20 rounded-full bg-green-500/10 border-2 border-green-500/30 flex items-center justify-center">
+                    <CheckCircle className="w-10 h-10 text-green-500" />
+                  </div>
+                  <div>
+                    <h3 className="font-serif text-3xl font-bold mb-3">Booking Confirmed!</h3>
+                    <p className="text-muted-foreground leading-relaxed max-w-sm">
+                      Thank you for reaching out. We've received your consultation request and will confirm your appointment within <span className="text-foreground font-medium">24 hours</span>.
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 text-sm text-muted-foreground w-full max-w-sm">
+                    For urgent matters, reach us on WhatsApp:<br />
+                    <a href="https://wa.me/971555449285" className="text-primary font-semibold hover:underline">+971 55 544 9285</a>
+                  </div>
+                  <button
+                    onClick={() => setStatus("idle")}
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors underline underline-offset-4"
+                  >
+                    Submit another request
+                  </button>
+                </motion.div>
+              ) : (
+                <>
+                  <h3 className="font-serif text-3xl font-bold mb-2">Book a Consultation</h3>
+                  <p className="text-muted-foreground text-sm mb-8">Fill in the details and we'll confirm your slot.</p>
 
-              {/* Success / Error banners */}
-              {status === "success" && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center gap-3 p-4 rounded-xl bg-green-500/10 border border-green-500/30 text-green-600 dark:text-green-400 mb-6 text-sm"
-                >
-                  <CheckCircle className="w-5 h-5 shrink-0" />
-                  <span>Booking request sent! We'll confirm your appointment shortly.</span>
-                </motion.div>
-              )}
-              {status === "error" && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 mb-6 text-sm"
-                >
-                  <AlertCircle className="w-5 h-5 shrink-0" />
-                  <span>Failed to send. Please try WhatsApp: +971 55 544 9285</span>
-                </motion.div>
-              )}
+                  {status === "error" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 mb-6 text-sm"
+                    >
+                      <AlertCircle className="w-5 h-5 shrink-0" />
+                      <span>Failed to send. Please try WhatsApp: +971 55 544 9285</span>
+                    </motion.div>
+                  )}
 
               <form className="space-y-5" onSubmit={handleSubmit}>
                 <div className="grid sm:grid-cols-2 gap-4">
@@ -334,6 +353,8 @@ export default function Contact() {
                   )}
                 </Button>
               </form>
+                </>
+              )}
             </motion.div>
           </div>
         </div>
