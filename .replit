@@ -24,3 +24,8 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+XAI_API_KEY = "xai-Nn80uiOHmhwmUoR3rzAfLxBXMdzFHylHYhNVlInTUTKxEsyp3FsE30gPf9fnmZ6Bg6qB6ZAee4GdjMSt"
