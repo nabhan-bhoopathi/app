@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Sun, Moon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { useTheme } from "@/components/ThemeProvider";
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [location] = useLocation();
+  const { theme, setTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -57,6 +59,14 @@ export function Navbar() {
           </nav>
 
           <div className="hidden md:flex items-center gap-4">
+            <button
+              data-testid="button-theme-toggle"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="p-2 rounded-full text-foreground/70 hover:text-primary hover:bg-muted transition-all duration-200"
+              aria-label="Toggle theme"
+            >
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
             <Button variant="ghost" asChild>
               <Link href="/login">Login</Link>
             </Button>
@@ -103,6 +113,14 @@ export function Navbar() {
               <Button size="lg" className="w-full bg-primary text-primary-foreground rounded-2xl" asChild>
                 <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)}>Sign Up</Link>
               </Button>
+              <button
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-border text-foreground/70 hover:text-primary transition-colors"
+                aria-label="Toggle theme"
+              >
+                {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+                <span className="text-sm font-medium">{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+              </button>
             </div>
           </motion.div>
         )}
